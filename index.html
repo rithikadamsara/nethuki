@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Large Font Birthday Wish ✨</title>
+    <!-- Google Fonts Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: radial-gradient(circle at center, #150022 0%, #030007 100%);
+            font-family: 'Poppins', sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+        .overlay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff007f;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay">✨ Touch or Move to Explore ✨</div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // 1. Scene Setup
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030007, 0.0008);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2500);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.body.appendChild(renderer.domElement);
+
+        camera.position.z = 550;
+
+        // Wish Messages
+        const messages = [
+            "Happy Birthday Halmassiye 🎂",
+            "I Love You ❤️",
+            "Forever & Always 💖",
+            "u are alway is my sister 🤍",
+            "You Mean The World To Me 🌸",
+            "My Favorite Person ✨",
+            "Best Wishes! 🎉",
+            "Always Smile 💕",
+            "You are Special 👑",
+            "Sweetest Soul 💌"
+        ];
+
+        // Sharp Canvas Text Generator
+        function createUltraClearSprite(text, fontSize = 75, fontType = "'Caveat', cursive", isPink = true) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const scaleFactor = 2; 
+            ctx.font = `800 ${fontSize * scaleFactor}px ${fontType}`;
+            const textWidth = ctx.measureText(text).width;
+            
+            canvas.width = textWidth + (100 * scaleFactor);
+            canvas.height = (fontSize * 2.4) * scaleFactor;
+
+            ctx.font = `800 ${fontSize * scaleFactor}px ${fontType}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Background stroke for extra readability
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+            ctx.lineWidth = 10 * scaleFactor;
+            ctx.strokeText(text, centerX, centerY);
+
+            // Glow Effect
+            ctx.shadowColor = isPink ? '#ff007f' : '#00d2ff';
+            ctx.shadowBlur = 15 * scaleFactor;
+            
+            // Bright Gradient Fill
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            if (isPink) {
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.3, '#ff758c');
+                gradient.addColorStop(1, '#ff7eb3');
+            } else {
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.5, '#8ec5fc');
+                gradient.addColorStop(1, '#e0c3fc');
+            }
+            
+            ctx.fillStyle = gradient;
+            ctx.fillText(text, centerX, centerY);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            return { texture, width: canvas.width / scaleFactor, height: canvas.height / scaleFactor };
+        }
+
+        const mainGroup = new THREE.Group();
+
+        // 2. Distribute Elements Evenly (Large Fonts with Extended Space)
+        const totalItems = 90; // Optimized count for big visible text
+        const phiRatio = (1 + Math.sqrt(5)) / 2;
+
+        for (let i = 0; i < totalItems; i++) {
+            const isSticker = i % 3 === 0; 
+            let sprite;
+
+            if (isSticker) {
+                const stickers = ["💖", "✨", "🌸", "⭐", "🎉", "👑", "❤️"];
+                const sticker = stickers[Math.floor(Math.random() * stickers.length)];
+                const { texture, width, height } = createUltraClearSprite(sticker, 80, "'Poppins', sans-serif", true);
+
+                const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.9 });
+                sprite = new THREE.Sprite(material);
+                sprite.scale.set(width * 0.65, height * 0.65, 1);
+            } else {
+                const msg = messages[Math.floor(Math.random() * messages.length)];
+                const isMain = Math.random() > 0.4; 
+                const fontChoice = isMain ? "'Caveat', cursive" : "'Poppins', sans-serif";
+                
+                // Restored Large Font Sizes
+                const fontSize = isMain ? 75 : 45; 
+                
+                const { texture, width, height } = createUltraClearSprite(msg, fontSize, fontChoice, isMain);
+
+                const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.95 });
+                sprite = new THREE.Sprite(material);
+                sprite.scale.set(width * 0.7, height * 0.7, 1);
+            }
+
+            // Fibonacci Sphere Point Calculation with Expanded Radius
+            const y = 1 - (i / (totalItems - 1)) * 2; 
+            const radiusAtY = Math.sqrt(1 - y * y);
+            const theta = 2 * Math.PI * i / phiRatio;
+
+            // Expanded Radius to fit larger text nicely
+            const baseRadius = 650 + (i % 3) * 80; 
+
+            sprite.position.x = Math.cos(theta) * radiusAtY * baseRadius;
+            sprite.position.y = y * baseRadius;
+            sprite.position.z = Math.sin(theta) * radiusAtY * baseRadius;
+
+            mainGroup.add(sprite);
+        }
+
+        scene.add(mainGroup);
+
+        // 3. Background Stars
+        const starsGeo = new THREE.BufferGeometry();
+        const starsCount = 500;
+        const starPos = new Float32Array(starsCount * 3);
+
+        for(let i = 0; i < starsCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 2200;
+        }
+
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starsMat = new THREE.PointsMaterial({
+            size: 3,
+            color: 0xffd1dc,
+            transparent: true,
+            opacity: 0.7
+        });
+
+        const starField = new THREE.Points(starsGeo, starsMat);
+        scene.add(starField);
+
+        // 4. Smooth Mouse/Touch Interactions
+        let targetX = 0;
+        let targetY = 0;
+
+        function onPointerMove(event) {
+            const clientX = event.clientX || (event.touches && event.touches[0].clientX);
+            const clientY = event.clientY || (event.touches && event.touches[0].clientY);
+
+            if (clientX && clientY) {
+                targetX = (clientX - window.innerWidth / 2) * 0.08;
+                targetY = (clientY - window.innerHeight / 2) * 0.08;
+            }
+        }
+
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove);
+
+        // Render Loop
+        document.fonts.ready.then(() => {
+            let clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const elapsedTime = clock.getElapsedTime();
+
+                // Smooth Rotation
+                mainGroup.rotation.y = elapsedTime * 0.05;
+                mainGroup.rotation.x = Math.sin(elapsedTime * 0.02) * 0.1;
+
+                starField.rotation.y = -elapsedTime * 0.01;
+
+                // Smooth Camera Follow
+                camera.position.x += (targetX - camera.position.x) * 0.04;
+                camera.position.y += (-targetY - camera.position.y) * 0.04;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        });
+
+        // Window Resize Fix
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
